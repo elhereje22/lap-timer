@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Lap Timer</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body{
+    background:#000;
+    color:white;
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif;
+    height:100vh;
+    overflow:hidden;
+}
+
+.container{
+    max-width:500px;
+    margin:auto;
+    height:100vh;
+    display:flex;
+    flex-direction:column;
+    padding:30px 18px;
+}
+
+.lap-number{
+    text-align:center;
+    color:#8e8e93;
+    font-size:72px;
+    font-weight:300;
+    margin-top:20px;
+}
+
+.lap-time{
+    text-align:center;
+    font-size:110px;
+    font-weight:200;
+    line-height:1;
+    letter-spacing:-4px;
+    margin-top:10px;
+}
+
+.total-time{
+    text-align:center;
+    color:#8e8e93;
+    font-size:34px;
+    font-weight:300;
+    margin-top:10px;
+}
+
+.buttons{
+    display:flex;
+    justify-content:space-between;
+    margin-top:40px;
+    margin-bottom:30px;
+}
+
+.btn{
+    width:120px;
+    height:120px;
+    border-radius:50%;
+    border:none;
+    font-size:34px;
+    font-weight:400;
+    cursor:pointer;
+}
+
+.reset{
+    background:#2c2c2e;
+    color:white;
+}
+
+.start{
+    background:#072f13;
+    color:#30d158;
+    border:4px solid #30d158;
+}
+
+.stop{
+    background:#3a0808;
+    color:#ff453a;
+    border:4px solid #ff453a;
+}
+
+.laps{
+    flex:1;
+    overflow:auto;
+    border-top:1px solid #1c1c1e;
+}
+
+.lap-row{
+    display:flex;
+    justify-content:space-between;
+    padding:16px 4px;
+    border-bottom:1px solid #1c1c1e;
+    font-size:28px;
+}
+
+::-webkit-scrollbar{
+    display:none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="lap-number" id="lapLabel">Lap 1</div>
+
+    <div class="lap-time" id="lapTime">00:00</div>
+
+    <div class="total-time" id="totalTime">00:00</div>
+
+    <div class="buttons">
+        <button class="btn reset" id="leftBtn">Reset</button>
+        <button class="btn start" id="rightBtn">Start</button>
+    </div>
+
+    <div class="laps" id="laps"></div>
+
+</div>
+
+<script>
+
+let running=false;
+
+let totalStart=0;
+let lapStart=0;
+
+let totalElapsed=0;
+let lapElapsed=0;
+
+let lapCount=1;
+
+const lapTime=document.getElementById('lapTime');
+const totalTime=document.getElementById('totalTime');
+const lapLabel=document.getElementById('lapLabel');
+
+const leftBtn=document.getElementById('leftBtn');
+const rightBtn=document.getElementById('rightBtn');
+const laps=document.getElementById('laps');
+
+function format(ms){
+
+    const totalSeconds=Math.floor(ms/1000);
+
+    const mins=Math.floor(totalSeconds/60)
+        .toString()
+        .padStart(2,'0');
+
+    const secs=(totalSeconds%60)
+        .toString()
+        .padStart(2,'0');
+
+    return `${mins}:${secs}`;
+}
+
+function update(){
+
+    if(running){
+
+        const now=Date.now();
+
+        lapElapsed=now-lapStart;
+        totalElapsed=now-totalStart;
+
+        lapTime.textContent=format(lapElapsed);
+        totalTime.textContent=format(totalElapsed);
+    }
+
+    requestAnimationFrame(update);
+}
+
+function addLap(){
+
+    const row=document.createElement('div');
+    row.className='lap-row';
+
+    row.innerHTML=`
+        <span>Lap ${lapCount}</span>
+        <span>${format(lapElapsed)}</span>
+    `;
+
+    laps.prepend(row);
+
+    lapCount++;
+
+    lapLabel.textContent=`Lap ${lapCount}`;
+
+    lapStart=Date.now();
+}
+
+rightBtn.addEventListener('click',()=>{
+
+    if(!running){
+
+        running=true;
+
+        const now=Date.now();
+
+        totalStart=now-totalElapsed;
+        lapStart=now-lapElapsed;
+
+        rightBtn.textContent='Stop';
+        rightBtn.classList.remove('start');
+        rightBtn.classList.add('stop');
+
+        leftBtn.textContent='Lap';
+
+    }else{
+
+        running=false;
+
+        rightBtn.textContent='Start';
+        rightBtn.classList.remove('stop');
+        rightBtn.classList.add('start');
+
+        leftBtn.textContent='Reset';
+    }
+});
+
+leftBtn.addEventListener('click',()=>{
+
+    if(running){
+
+        addLap();
+
+    }else{
+
+        totalElapsed=0;
+        lapElapsed=0;
+        lapCount=1;
+
+        lapLabel.textContent='Lap 1';
+        lapTime.textContent='00:00';
+        totalTime.textContent='00:00';
+
+        laps.innerHTML='';
+    }
+});
+
+update();
+
+</script>
+
+</body>
+</html>
