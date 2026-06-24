@@ -3,253 +3,377 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Lap Timer</title>
-
+<title>Stopwatch</title>
 <style>
-*{
-    margin:0;
-    padding:0;
-    box-sizing:border-box;
-    -webkit-tap-highlight-color: transparent;
-}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 
 body{
-    background:#000;
-    color:white;
-    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif;
-    height:100vh;
-    overflow:hidden;
+  background:#000;
+  color:#fff;
+  font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;
+  height:100vh;
+  overflow:hidden;
+  user-select:none;
 }
 
 .container{
-    max-width:500px;
-    margin:auto;
-    height:100vh;
-    display:flex;
-    flex-direction:column;
-    padding:30px 18px;
+  max-width:430px;
+  margin:auto;
+  height:100vh;
+  display:flex;
+  flex-direction:column;
+  padding:24px 20px 16px;
 }
 
-.lap-number{
-    text-align:center;
-    color:#8e8e93;
-    font-size:72px;
-    font-weight:300;
-    margin-top:20px;
+.header{
+  text-align:center;
+  margin-top:8px;
 }
 
-.lap-time{
-    text-align:center;
-    font-size:110px;
-    font-weight:200;
-    line-height:1;
-    letter-spacing:-4px;
-    margin-top:10px;
+.Set-label{
+  color:#636366;
+  font-size:96px;
+  font-weight:200;
+  letter-spacing:-5px;
+  line-height:1;
+  margin-bottom:6px;
+}
+
+.main-time{
+  font-size:96px;
+  font-weight:200;
+  letter-spacing:-5px;
+  line-height:1;
+  font-variant-numeric:tabular-nums;
+  font-feature-settings:"tnum";
 }
 
 .total-time{
-    text-align:center;
-    color:#8e8e93;
-    font-size:34px;
-    font-weight:300;
-    margin-top:10px;
+  color:#636366;
+  font-size:24px;
+  font-weight:300;
+  font-variant-numeric:tabular-nums;
+  font-feature-settings:"tnum";
+  margin-top:8px;
+  letter-spacing:-1px;
+  min-height:30px;
 }
 
 .buttons{
-    display:flex;
-    justify-content:space-between;
-    margin-top:40px;
-    margin-bottom:30px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-top:36px;
+  margin-bottom:28px;
+  padding:0 8px;
 }
 
 .btn{
-    width:120px;
-    height:120px;
-    border-radius:50%;
-    border:none;
-    font-size:34px;
-    font-weight:400;
-    cursor:pointer;
+  width:110px;
+  height:110px;
+  border-radius:50%;
+  border:none;
+  font-size:20px;
+  font-weight:400;
+  cursor:pointer;
+  letter-spacing:0.2px;
+  position:relative;
+  transition:transform 0.1s, opacity 0.1s;
+  -webkit-font-smoothing:antialiased;
 }
 
-.reset{
-    background:#2c2c2e;
-    color:white;
+.btn:active{
+  transform:scale(0.94);
+  opacity:0.85;
 }
 
-.start{
-    background:#072f13;
-    color:#30d158;
-    border:4px solid #30d158;
+.btn-left{
+  background:#1c1c1e;
+  color:#fff;
 }
 
-.stop{
-    background:#3a0808;
-    color:#ff453a;
-    border:4px solid #ff453a;
+.btn-left.Set{
+  background:#0a2e17;
+  color:#30d158;
 }
 
-.laps{
-    flex:1;
-    overflow:auto;
-    border-top:1px solid #1c1c1e;
+.btn-right{
+  position:relative;
 }
 
-.lap-row{
-    display:flex;
-    justify-content:space-between;
-    padding:16px 4px;
-    border-bottom:1px solid #1c1c1e;
-    font-size:28px;
+.btn-right.start{
+  background:#0a2e17;
+  color:#30d158;
 }
 
-::-webkit-scrollbar{
-    display:none;
+.btn-right.stop{
+  background:#1e0808;
+  color:#c0392b;
+}
+
+.btn-ring{
+  position:absolute;
+  inset:-4px;
+  border-radius:50%;
+  pointer-events:none;
+  transition:border-color 0.3s;
+}
+
+.btn-right.start .btn-ring{border:3px solid #30d158}
+.btn-right.stop .btn-ring{border:3px solid #c0392b}
+
+.divider{
+  height:0.5px;
+  background:#1c1c1e;
+  margin:0 0 2px;
+}
+
+.Sets{
+  flex:1;
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+}
+
+.Sets::-webkit-scrollbar{display:none}
+
+.Set-row{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:14px 2px;
+  border-bottom:0.5px solid #1c1c1e;
+  font-size:20px;
+  font-weight:300;
+  font-variant-numeric:tabular-nums;
+  font-feature-settings:"tnum";
+  letter-spacing:-0.5px;
+  animation:rowIn 0.25s cubic-bezier(0.34,1.56,0.64,1);
+}
+
+.Set-row .Set-name{
+  color:#ebebf5;
+  font-size:18px;
+}
+
+.Set-row .Set-val{
+  color:#ebebf5;
+  letter-spacing:-1px;
+}
+
+.Set-row.fastest .Set-name,
+.Set-row.fastest .Set-val{color:#30d158}
+
+.Set-row.slowest .Set-name,
+.Set-row.slowest .Set-val{color:#ff453a}
+
+@keyframes rowIn{
+  from{opacity:0;transform:translateY(-8px) scale(0.98)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+
+.pulse{
+  animation:pulse 0.15s ease-out;
+}
+
+@keyframes pulse{
+  0%{transform:scale(1)}
+  50%{transform:scale(0.97)}
+  100%{transform:scale(1)}
 }
 </style>
 </head>
-
 <body>
 
 <div class="container">
 
-    <div class="lap-number" id="lapLabel">Lap 1</div>
-
-    <div class="lap-time" id="lapTime">00:00</div>
-
+  <div class="header">
+    <div class="Set-label" id="SetLabel"></div>
+    <div class="main-time" id="SetTime">00:00</div>
     <div class="total-time" id="totalTime">00:00</div>
+  </div>
 
-    <div class="buttons">
-        <button class="btn reset" id="leftBtn">Reset</button>
-        <button class="btn start" id="rightBtn">Start</button>
-    </div>
+  <div class="buttons">
+    <button class="btn btn-left" id="leftBtn">Reset</button>
+    <button class="btn btn-right start" id="rightBtn">
+      <span id="rightLabel">Start</span>
+      <div class="btn-ring"></div>
+    </button>
+  </div>
 
-    <div class="laps" id="laps"></div>
+  <div class="divider"></div>
+  <div class="Sets" id="Sets"></div>
 
 </div>
 
 <script>
-
 let running=false;
+let totalStart=0,SetStart=0;
+let totalESetsed=0,SetESetsed=0;
+let SetCount=1;
+let SetTimes=[];
+let SetLabels=[];
+let raf=null;
 
-let totalStart=0;
-let lapStart=0;
-
-let totalElapsed=0;
-let lapElapsed=0;
-
-let lapCount=1;
-
-const lapTime=document.getElementById('lapTime');
-const totalTime=document.getElementById('totalTime');
-const lapLabel=document.getElementById('lapLabel');
-
+const SetTimeEl=document.getElementById('SetTime');
+const totalTimeEl=document.getElementById('totalTime');
+const SetLabelEl=document.getElementById('SetLabel');
 const leftBtn=document.getElementById('leftBtn');
 const rightBtn=document.getElementById('rightBtn');
-const laps=document.getElementById('laps');
+const rightLabel=document.getElementById('rightLabel');
+const SetsEl=document.getElementById('Sets');
 
-function format(ms){
-
-    const totalSeconds=Math.floor(ms/1000);
-
-    const mins=Math.floor(totalSeconds/60)
-        .toString()
-        .padStart(2,'0');
-
-    const secs=(totalSeconds%60)
-        .toString()
-        .padStart(2,'0');
-
-    return `${mins}:${secs}`;
+function fmt(ms){
+  const s=Math.floor(ms/1000);
+  const m=Math.floor(s/60);
+  return String(m).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
 }
 
-function update(){
+function saveState(){
+  localStorage.setItem('sw',JSON.stringify({
+    running,
+    totalStart,SetStart,
+    totalESetsed,SetESetsed,
+    SetCount,SetTimes,SetLabels
+  }));
+}
+
+function loadState(){
+  try{
+    const raw=localStorage.getItem('sw');
+    if(!raw) return;
+    const s=JSON.parse(raw);
+    running=s.running;
+    totalESetsed=s.totalESetsed;
+    SetESetsed=s.SetESetsed;
+    SetCount=s.SetCount;
+    SetTimes=s.SetTimes||[];
+    SetLabels=s.SetLabels||[];
 
     if(running){
-
-        const now=Date.now();
-
-        lapElapsed=now-lapStart;
-        totalElapsed=now-totalStart;
-
-        lapTime.textContent=format(lapElapsed);
-        totalTime.textContent=format(totalElapsed);
+      // recalculate offsets based on wall clock drift while away
+      const now=Date.now();
+      const drift=now-s.SetStart;
+      SetStart=now-drift;
+      const totalDrift=now-s.totalStart;
+      totalStart=now-totalDrift;
+    } else {
+      totalStart=s.totalStart;
+      SetStart=s.SetStart;
     }
 
-    requestAnimationFrame(update);
+    // rebuild Set rows
+    for(let i=0;i<SetTimes.length;i++){
+      const row=document.createElement('div');
+      row.className='Set-row';
+      row.innerHTML=`<span class="Set-name">${SetLabels[i]||'Set '+(i+1)}</span><span class="Set-val">${fmt(SetTimes[i])}</span>`;
+      SetsEl.appendChild(row);
+    }
+    updateHighlights();
+
+    SetLabelEl.textContent=(running||totalESetsed>0)?`Set ${SetCount}`:'';
+    SetTimeEl.textContent=fmt(SetESetsed);
+    totalTimeEl.textContent=fmt(totalESetsed);
+
+    if(running){
+      rightLabel.textContent='Stop';
+      rightBtn.classList.replace('start','stop');
+      leftBtn.textContent='Set';
+      leftBtn.classList.add('Set');
+      raf=requestAnimationFrame(loop);
+    }
+  } catch(e){
+    localStorage.removeItem('sw');
+  }
 }
 
-function addLap(){
-
-    const row=document.createElement('div');
-    row.className='lap-row';
-
-    row.innerHTML=`
-        <span>Lap ${lapCount}</span>
-        <span>${format(lapElapsed)}</span>
-    `;
-
-    laps.prepend(row);
-
-    lapCount++;
-
-    lapLabel.textContent=`Lap ${lapCount}`;
-
-    lapStart=Date.now();
+function loop(){
+  if(!running) return;
+  const now=Date.now();
+  SetESetsed=now-SetStart;
+  totalESetsed=now-totalStart;
+  SetTimeEl.textContent=fmt(SetESetsed);
+  totalTimeEl.textContent=fmt(totalESetsed);
+  raf=requestAnimationFrame(loop);
 }
+
+function updateHighlights(){
+  if(SetTimes.length<2) return;
+  const min=Math.min(...SetTimes);
+  const max=Math.max(...SetTimes);
+  const rows=SetsEl.querySelectorAll('.Set-row');
+  rows.forEach((r,i)=>{
+    const idx=SetTimes.length-1-i;
+    r.classList.remove('fastest','slowest');
+    if(SetTimes[idx]===min) r.classList.add('fastest');
+    else if(SetTimes[idx]===max) r.classList.add('slowest');
+  });
+}
+
+function addSet(){
+  SetTimes.push(SetESetsed);
+  SetLabels.push(`Set ${SetCount}`);
+
+  const row=document.createElement('div');
+  row.className='Set-row';
+  row.innerHTML=`<span class="Set-name">Set ${SetCount}</span><span class="Set-val">${fmt(SetESetsed)}</span>`;
+  SetsEl.prepend(row);
+
+  SetCount++;
+  SetLabelEl.textContent=`Set ${SetCount}`;
+  SetStart=Date.now();
+
+  updateHighlights();
+  saveState();
+  SetTimeEl.classList.add('pulse');
+  setTimeout(()=>SetTimeEl.classList.remove('pulse'),200);
+}
+
+// save state periodically while running so drift window is small
+setInterval(()=>{ if(running) saveState(); },2000);
+
+// save on page hide (switching apps, closing tab)
+document.addEventListener('visibilitychange',()=>{ if(running) saveState(); });
 
 rightBtn.addEventListener('click',()=>{
-
-    if(!running){
-
-        running=true;
-
-        const now=Date.now();
-
-        totalStart=now-totalElapsed;
-        lapStart=now-lapElapsed;
-
-        rightBtn.textContent='Stop';
-        rightBtn.classList.remove('start');
-        rightBtn.classList.add('stop');
-
-        leftBtn.textContent='Lap';
-
-    }else{
-
-        running=false;
-
-        rightBtn.textContent='Start';
-        rightBtn.classList.remove('stop');
-        rightBtn.classList.add('start');
-
-        leftBtn.textContent='Reset';
-    }
+  if(!running){
+    running=true;
+    const now=Date.now();
+    totalStart=now-totalESetsed;
+    SetStart=now-SetESetsed;
+    SetLabelEl.textContent=`Set ${SetCount}`;
+    rightLabel.textContent='Stop';
+    rightBtn.classList.replace('start','stop');
+    leftBtn.textContent='Set';
+    leftBtn.classList.add('Set');
+    raf=requestAnimationFrame(loop);
+    saveState();
+  } else {
+    running=false;
+    cancelAnimationFrame(raf);
+    rightLabel.textContent='Start';
+    rightBtn.classList.replace('stop','start');
+    leftBtn.textContent='Reset';
+    leftBtn.classList.remove('Set');
+    saveState();
+  }
 });
 
 leftBtn.addEventListener('click',()=>{
-
-    if(running){
-
-        addLap();
-
-    }else{
-
-        totalElapsed=0;
-        lapElapsed=0;
-        lapCount=1;
-
-        lapLabel.textContent='Lap 1';
-        lapTime.textContent='00:00';
-        totalTime.textContent='00:00';
-
-        laps.innerHTML='';
-    }
+  if(running){
+    addSet();
+  } else {
+    totalESetsed=0;SetESetsed=0;SetCount=1;SetTimes=[];SetLabels=[];
+    SetLabelEl.textContent='';
+    SetTimeEl.textContent='00:00';
+    totalTimeEl.textContent='00:00';
+    leftBtn.textContent='Reset';
+    leftBtn.classList.remove('Set');
+    SetsEl.innerHTML='';
+    localStorage.removeItem('sw');
+  }
 });
 
-update();
-
+loadState();
 </script>
-
 </body>
 </html>
